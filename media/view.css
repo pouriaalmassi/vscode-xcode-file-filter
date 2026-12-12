@@ -1,0 +1,183 @@
+html, body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    color: var(--vscode-sideBar-foreground, var(--vscode-foreground));
+    font: var(--vscode-font-weight) var(--vscode-font-size)/22px var(--vscode-font-family);
+    user-select: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+#list {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    outline: none;
+}
+
+/* Full height of the tree; only the rows on screen exist inside it. */
+#rows {
+    position: relative;
+}
+
+.row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    height: 22px;
+    box-sizing: border-box;
+    padding-right: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.row:hover {
+    background: var(--vscode-list-hoverBackground);
+}
+
+.row.selected {
+    color: var(--vscode-list-inactiveSelectionForeground, inherit);
+    background: var(--vscode-list-inactiveSelectionBackground);
+}
+
+body:focus-within .row.selected {
+    color: var(--vscode-list-activeSelectionForeground);
+    background: var(--vscode-list-activeSelectionBackground);
+}
+
+#list:focus-visible .row.selected {
+    outline: 1px solid var(--vscode-list-focusOutline, var(--vscode-focusBorder));
+    outline-offset: -1px;
+}
+
+.twistie {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    opacity: 0.8;
+}
+
+.twistie.expanded {
+    transform: rotate(90deg);
+}
+
+.icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 22px;
+    margin-right: 6px;
+}
+
+.icon img, .icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.icon svg {
+    fill: var(--vscode-descriptionForeground);
+}
+
+.label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dim {
+    opacity: 0.6;
+}
+
+.label b {
+    font-weight: 600;
+}
+
+#message {
+    position: absolute;
+    top: 12px;
+    left: 20px;
+    right: 20px;
+    color: var(--vscode-descriptionForeground);
+    overflow-wrap: anywhere;
+}
+
+#bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    margin: 8px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, var(--vscode-contrastBorder, transparent)));
+    border-radius: 13px;
+    background: var(--vscode-input-background);
+}
+
+#bar:focus-within {
+    border-color: var(--vscode-focusBorder);
+}
+
+#bar svg {
+    flex: none;
+    display: block;
+    width: 14px;
+    height: 14px;
+    fill: var(--vscode-descriptionForeground);
+    stroke: var(--vscode-input-background);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+}
+
+#bar svg circle {
+    stroke: none;
+}
+
+#bar.active > svg {
+    fill: var(--vscode-button-background);
+    stroke: var(--vscode-button-foreground);
+}
+
+#filter {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    color: var(--vscode-input-foreground);
+    background: none;
+    font: inherit;
+}
+
+#filter::placeholder {
+    color: var(--vscode-input-placeholderForeground);
+}
+
+#clear {
+    padding: 2px;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+}
+
+#clear:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+}

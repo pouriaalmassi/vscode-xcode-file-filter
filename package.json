@@ -1,0 +1,59 @@
+{
+    "name": "vscode-xcode-file-filter",
+    "displayName": "File Filter",
+    "description": "An Xcode-style file navigator with a live filter field.",
+    "version": "0.0.1",
+    "publisher": "pouriaalmassi",
+    "private": true,
+    "engines": {
+        "vscode": "^1.90.0"
+    },
+    "categories": [
+        "Other"
+    ],
+    "main": "./extension.js",
+    "activationEvents": [],
+    "capabilities": {
+        "untrustedWorkspaces": {
+            "supported": true
+        }
+    },
+    "contributes": {
+        "viewsContainers": {
+            "activitybar": [
+                {
+                    "id": "fileFilter",
+                    "title": "File Filter",
+                    "icon": "media/filter.svg"
+                }
+            ]
+        },
+        "views": {
+            "fileFilter": [
+                {
+                    "id": "fileFilter.view",
+                    "name": "Files",
+                    "type": "webview",
+                    "icon": "media/filter.svg"
+                }
+            ]
+        },
+        "commands": [
+            {
+                "command": "fileFilter.focusFilter",
+                "title": "Filter Files",
+                "category": "File Filter"
+            }
+        ],
+        "keybindings": [
+            {
+                "command": "fileFilter.focusFilter",
+                "key": "ctrl+alt+j",
+                "mac": "alt+cmd+j"
+            }
+        ]
+    },
+    "scripts": {
+        "test": "node --test"
+    }
+}
