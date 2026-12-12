@@ -4,6 +4,7 @@
     "description": "An Xcode-style file navigator with a live filter field.",
     "version": "0.0.1",
     "publisher": "pouriaalmassi",
+    "license": "MIT",
     "private": true,
     "engines": {
         "vscode": "^1.90.0"
