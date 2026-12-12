@@ -1,16 +1,32 @@
 {
     "name": "vscode-xcode-file-filter",
-    "displayName": "File Filter",
+    "displayName": "Xcode File Filter",
     "description": "An Xcode-style file navigator with a live filter field.",
     "version": "0.0.1",
-    "publisher": "pouriaalmassi",
+    "publisher": "PouriaAlmassi",
     "license": "MIT",
-    "private": true,
+    "icon": "images/icon.png",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/pouriaalmassi/vscode-xcode-file-filter.git"
+    },
     "engines": {
         "vscode": "^1.90.0"
     },
     "categories": [
         "Other"
+    ],
+    "keywords": [
+        "xcode",
+        "filter",
+        "file",
+        "files",
+        "explorer",
+        "navigator",
+        "sidebar",
+        "tree",
+        "search",
+        "swift"
     ],
     "main": "./extension.js",
     "activationEvents": [],

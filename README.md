@@ -1,29 +1,38 @@
-# File Filter
+# Xcode File Filter
 
-An Xcode-style file navigator for VS Code: a file tree with a filter field below it. Typing narrows the tree to files whose name contains the text, keeps the folders leading to them, and bolds the match.
+Filter your project's files the way Xcode's navigator does. Type in the field below the file tree and it narrows to the files whose name contains that text, inside the folders they live in, with the match in bold.
 
-## Try it
+| Xcode | VS Code with this extension |
+| --- | --- |
+| ![Typing "icon" in the filter field of Xcode's project navigator](images/filter-xcode.gif) | ![Typing "icon" in the filter field of Xcode File Filter in VS Code](images/filter-vscode.gif) |
 
-Open this folder in VS Code and press F5, then open a project in the new window. Or, from a terminal:
+## Use it
 
-```sh
-code --extensionDevelopmentPath="$PWD" /path/to/a/project
-```
-
-Click the filter icon in the activity bar, or press ⌥⌘J (Ctrl+Alt+J on Windows and Linux).
+Click the filter icon in the activity bar, or press **⌥⌘J**, the same shortcut as Xcode (**Ctrl+Alt+J** on Windows and Linux). Then start typing.
 
 | Key | Action |
 | --- | --- |
 | ↑ ↓ | Move through the list, also from the filter field |
-| ← → | Collapse or expand, when the list has focus |
+| ← → | Collapse or expand folders, when the list has focus |
 | Return | Open the selected file, or the first match |
 | Esc | Clear the filter |
 
-Files hidden by `files.exclude` or `search.exclude` are not listed. Empty folders are not shown.
+Click a file to preview it, or double-click to keep it open. Clearing the filter brings back the folders as you had them.
 
-## Layout
+The view uses your file icon theme and color theme, and updates as files are added and deleted.
 
-- `extension.js`: registers the view, scans and watches the workspace, opens files
-- `iconTheme.js`: reads the active file icon theme
-- `media/`: the page shown in the sidebar; `tree.js` and `icons.js` are plain logic with no DOM
-- `test/`: run with `npm test`
+## Good to know
+
+- It is a view of its own. VS Code does not let extensions filter the built-in Explorer.
+- The filter matches file names, not folder names, and ignores case.
+- Files hidden by `files.exclude` or `search.exclude` are not listed, so add build folders there to keep them out of the results. Files ignored by Git are listed.
+- Empty folders are not shown.
+- Renaming, moving and deleting files still happens in the Explorer.
+
+## Development
+
+Open the [repository](https://github.com/pouriaalmassi/vscode-xcode-file-filter) in VS Code and press F5 to try your changes in a new window. There is no build step. Run the tests with `npm test`.
+
+Found a problem? [Open an issue](https://github.com/pouriaalmassi/vscode-xcode-file-filter/issues).
+
+This extension is not affiliated with Apple. Xcode is a trademark of Apple Inc.
