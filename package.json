@@ -2,7 +2,7 @@
     "name": "vscode-xcode-file-filter",
     "displayName": "Xcode File Filter",
     "description": "An Xcode-style file navigator with a live filter field.",
-    "version": "0.0.1",
+    "version": "0.1.0",
     "publisher": "PouriaAlmassi",
     "license": "MIT",
     "icon": "images/icon.png",

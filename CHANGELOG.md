@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 - A **±** button in the filter field lists only files with a source control status, as in Xcode.
 - Files show their source control status (M, A, ?, …) at the right of the row, as in Xcode.
