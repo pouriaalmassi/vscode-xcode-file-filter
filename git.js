@@ -16,9 +16,31 @@ function git(gitPath, args, cwd) {
     });
 }
 
-// The paths, relative to `folder`, of the files in it that are staged, modified,
-// untracked or in conflict; or undefined when the folder is not in a Git repository
-// or Git cannot be run.
+// The letter Xcode shows beside a file for its two-letter `git status --porcelain` code.
+function statusLetter(code) {
+    if (code === '??') {
+        return '?';
+    }
+    if (code.includes('U') || code === 'AA' || code === 'DD') {
+        return 'C';
+    }
+    // What is staged says more than what changed since: a new file edited after `git add` is added.
+    switch (code[0] !== ' ' ? code[0] : code[1]) {
+        case 'A':
+        case 'C':
+            return 'A';
+        case 'D':
+            return 'D';
+        case 'R':
+            return 'R';
+        default:
+            return 'M';
+    }
+}
+
+// The files in `folder` that are staged, modified, untracked or in conflict, as a map
+// from their path relative to the folder to their status letter; or undefined when the
+// folder is not in a Git repository or Git cannot be run.
 async function changedFiles(folder, gitPath = 'git') {
     const top = await git(gitPath, ['rev-parse', '--show-toplevel'], folder);
     const status = top && await git(gitPath, ['status', '--porcelain=v1', '-z', '--untracked-files=all'], folder);
@@ -30,7 +52,7 @@ async function changedFiles(folder, gitPath = 'git') {
     const prefix = inRepository ? `${inRepository}/` : '';
 
     const entries = status.split('\0');
-    const files = [];
+    const files = new Map();
     for (let i = 0; i < entries.length; i++) {
         const entry = entries[i];
         if (entry.length < 4) {
@@ -38,7 +60,7 @@ async function changedFiles(folder, gitPath = 'git') {
         }
         const file = entry.slice(3);
         if (file.startsWith(prefix)) {
-            files.push(file.slice(prefix.length));
+            files.set(file.slice(prefix.length), statusLetter(entry.slice(0, 2)));
         }
         // A rename or copy is followed by the path it came from.
         if (/[RC]/.test(entry.slice(0, 2))) {
@@ -48,4 +70,4 @@ async function changedFiles(folder, gitPath = 'git') {
     return files;
 }
 
-module.exports = { changedFiles };
+module.exports = { changedFiles, statusLetter };

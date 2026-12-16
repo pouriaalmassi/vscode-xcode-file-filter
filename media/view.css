@@ -100,6 +100,19 @@ body:focus-within .row.selected {
     text-overflow: ellipsis;
 }
 
+/* Source control status, at the right edge as in Xcode. */
+.status {
+    flex: none;
+    margin-left: auto;
+    padding-left: 8px;
+    font-weight: 600;
+    opacity: 0.6;
+}
+
+.row.selected .status {
+    opacity: 1;
+}
+
 .dim {
     opacity: 0.6;
 }

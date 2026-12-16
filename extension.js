@@ -175,8 +175,8 @@ class FileFilterView {
         this.changesTimer = setTimeout(() => this.postChanges(), REFRESH_DELAY_MS);
     }
 
-    // Sends the ids of the files Git lists as changed, in the form the tree uses,
-    // or null when no workspace folder is in a Git repository.
+    // Sends [id, status letter] for each file Git lists as changed, with ids in the form
+    // the tree uses, or null when no workspace folder is in a Git repository.
     async postChanges() {
         if (!this.ready) {
             return;
@@ -187,7 +187,7 @@ class FileFilterView {
         const found = await Promise.all(folders.map(folder => changedFiles(folder.uri.fsPath, gitPath)
             .catch(error => console.warn('File Filter: git status failed', error))));
         const changed = found.some(files => files)
-            ? folders.flatMap((folder, i) => (found[i] || []).map(file => `${folder.uri.toString()}\n${file}`))
+            ? folders.flatMap((folder, i) => [...(found[i] || [])].map(([file, status]) => [`${folder.uri.toString()}\n${file}`, status]))
             : null;
         if (scan === this.changesScan && this.ready) {
             this.view.webview.postMessage({ type: 'changes', changed });

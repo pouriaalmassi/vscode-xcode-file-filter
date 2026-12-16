@@ -4,7 +4,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { changedFiles } = require('../git');
+const { changedFiles, statusLetter } = require('../git');
 
 test('lists staged, modified, untracked and renamed files, relative to the folder', async t => {
     const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'file-filter-'));
@@ -31,10 +31,17 @@ test('lists staged, modified, untracked and renamed files, relative to the folde
     run('add', 'app/staged.txt');
     run('mv', 'app/old name.txt', 'app/new name.txt');
 
-    assert.deepStrictEqual((await changedFiles(path.join(repo, 'app'))).sort(), [
-        'edited.txt', 'new name.txt', 'new/untracked.txt', 'staged.txt'
-    ]);
-    assert.deepStrictEqual((await changedFiles(repo)).length, 5);
+    const app = await changedFiles(path.join(repo, 'app'));
+    assert.deepStrictEqual(Object.fromEntries([...app].sort()), {
+        'edited.txt': 'M', 'new name.txt': 'R', 'new/untracked.txt': '?', 'staged.txt': 'A'
+    });
+    assert.strictEqual((await changedFiles(repo)).get('top.txt'), 'M');
+});
+
+test('turns porcelain codes into the letters Xcode shows', () => {
+    const letters = ['??', ' M', 'M ', 'MM', 'A ', 'AM', ' D', 'R ', 'RM', 'UU', 'AA', 'DU']
+        .map(code => statusLetter(code)).join('');
+    assert.strictEqual(letters, '?MMMAADRRCCC');
 });
 
 test('reports nothing outside a Git repository', async t => {

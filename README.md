@@ -17,6 +17,8 @@ Click the filter icon in the activity bar, or press **⌥⌘J**, the same shortc
 | Return | Open the selected file, or the first match |
 | Esc | Clear the filter |
 
+Files with a source control status show a letter at the right, as in Xcode: **M** modified, **A** added, **?** untracked, **D** deleted, **R** renamed, **C** in conflict.
+
 Click the **±** button at the right of the field to list only files with a source control status: staged, modified, untracked or in conflict, as `git status` reports them. It works together with the text you type. The button appears when the workspace is in a Git repository.
 
 Click a file to preview it, or double-click to keep it open. Clearing the filter brings back the folders as you had them.

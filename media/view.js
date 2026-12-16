@@ -3,6 +3,7 @@
     const OVERSCAN = 8;
     const INDENT = 12;
     const SVG = 'http://www.w3.org/2000/svg';
+    const STATUS_NAMES = { M: 'Modified', A: 'Added', '?': 'Untracked', D: 'Deleted', R: 'Renamed', C: 'Conflicted' };
 
     const vscode = acquireVsCodeApi();
     const list = document.getElementById('list');
@@ -23,7 +24,8 @@
     let tree;
     let rows = [];
     let icons;
-    // Ids of the files with a source control status, or undefined while Git is unavailable.
+    // The status letter of each file with a source control status, by id, or undefined
+    // when the workspace is not in a Git repository.
     let changed;
     // Whether the ± button is on: only files with a source control status are listed.
     let changesOnly = Boolean(saved.changesOnly);
@@ -95,6 +97,15 @@
         const twistie = svg(row.isFolder ? 'M6 4l4 4-4 4' : '');
         twistie.setAttribute('class', row.expanded ? 'twistie expanded' : 'twistie');
         element.append(twistie, iconElement(row), labelElement(row));
+        const status = !row.isFolder && changed && changed.get(node.id);
+        if (status) {
+            const badge = document.createElement('span');
+            badge.className = 'status';
+            badge.textContent = status;
+            badge.title = STATUS_NAMES[status];
+            element.append(badge);
+            element.title += ` • ${STATUS_NAMES[status]}`;
+        }
         return element;
     }
 
@@ -320,7 +331,7 @@
                 update();
                 break;
             case 'changes':
-                changed = data.changed ? new Set(data.changed) : undefined;
+                changed = data.changed ? new Map(data.changed) : undefined;
                 update();
                 break;
             case 'focus':

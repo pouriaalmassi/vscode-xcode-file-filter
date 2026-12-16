@@ -47,7 +47,7 @@ const FileTree = (() => {
     }
 
     // Flattens the tree into visible rows. With a query, only files whose name matches
-    // are kept, and with a set of changed ids only the files in it, along with the
+    // are kept, and with a set (or map) of changed ids only the files in it, along with the
     // folders leading to them.
     function rows(tree, query, isExpanded, changed) {
         const filtering = Boolean(query || changed);
