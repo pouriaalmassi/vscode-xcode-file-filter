@@ -34,6 +34,14 @@ test('a collapsed folder stays listed only if it contains a match', () => {
     assert.deepStrictEqual(outline(rows(tree, '', () => false)), ['App']);
 });
 
+test('with a set of changed files, keeps only those and the folders leading to them', () => {
+    const changed = new Set(['file:///app\nTests/B.swift', 'file:///app\nREADME.md']);
+    assert.deepStrictEqual(outline(rows(tree, '', all, changed)), ['App', '  Tests', '    B.swift', '  README.md']);
+    assert.deepStrictEqual(outline(rows(tree, '.swift', all, changed)), ['App', '  Tests', '    B.swift']);
+    assert.deepStrictEqual(outline(rows(tree, '', node => node.path === '', changed)), ['App', '  Tests', '  README.md']);
+    assert.deepStrictEqual(rows(tree, '', all, new Set()), []);
+});
+
 test('reports the matched range', () => {
     assert.deepStrictEqual(match('AppVersion.swift', '.Swift'), [10, 16]);
     assert.strictEqual(match('README.md', '.swift'), undefined);

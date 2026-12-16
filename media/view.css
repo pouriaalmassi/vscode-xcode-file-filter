@@ -170,7 +170,8 @@ body:focus-within .row.selected {
     color: var(--vscode-input-placeholderForeground);
 }
 
-#clear {
+#bar button {
+    flex: none;
     padding: 2px;
     border: none;
     border-radius: 50%;
@@ -178,6 +179,26 @@ body:focus-within .row.selected {
     cursor: pointer;
 }
 
-#clear:focus-visible {
+#bar button:focus-visible {
     outline: 1px solid var(--vscode-focusBorder);
+}
+
+/* The ± button is an outline while off, filled in while on. */
+#bar #changes svg {
+    fill: none;
+    stroke: var(--vscode-descriptionForeground);
+    stroke-width: 1.2;
+}
+
+#bar #changes circle {
+    stroke: var(--vscode-descriptionForeground);
+}
+
+#bar #changes[aria-pressed="true"] circle {
+    fill: var(--vscode-button-background);
+    stroke: var(--vscode-button-background);
+}
+
+#bar #changes[aria-pressed="true"] path {
+    stroke: var(--vscode-button-foreground);
 }

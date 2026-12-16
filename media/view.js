@@ -11,6 +11,7 @@
     const bar = document.getElementById('bar');
     const input = document.getElementById('filter');
     const clear = document.getElementById('clear');
+    const changesButton = document.getElementById('changes');
 
     const saved = vscode.getState() || {};
     // Folders the user flipped from their default: roots start open, the rest closed.
@@ -22,34 +23,46 @@
     let tree;
     let rows = [];
     let icons;
+    // Ids of the files with a source control status, or undefined while Git is unavailable.
+    let changed;
+    // Whether the ± button is on: only files with a source control status are listed.
+    let changesOnly = Boolean(saved.changesOnly);
     input.value = saved.query || '';
 
     const query = () => input.value.trim();
+    const changedFilter = () => (changesOnly ? changed : undefined);
+    const filtering = () => Boolean(query() || changedFilter());
 
     function isExpanded(node) {
-        return query() ? !collapsedInFilter.has(node.id) : toggled.has(node.id) !== (node.path === '');
+        return filtering() ? !collapsedInFilter.has(node.id) : toggled.has(node.id) !== (node.path === '');
     }
 
     function setExpanded(node, expanded) {
         if (isExpanded(node) === expanded) {
             return;
         }
-        const set = query() ? collapsedInFilter : toggled;
+        const set = filtering() ? collapsedInFilter : toggled;
         set.has(node.id) ? set.delete(node.id) : set.add(node.id);
         update();
     }
 
     function update() {
         const text = query();
+        const changedOnly = changedFilter();
         clear.hidden = !input.value;
-        bar.classList.toggle('active', Boolean(text));
-        vscode.setState({ query: input.value, toggled: [...toggled], selected });
+        changesButton.hidden = !changed;
+        changesButton.setAttribute('aria-pressed', changesOnly);
+        bar.classList.toggle('active', filtering());
+        vscode.setState({ query: input.value, changesOnly, toggled: [...toggled], selected });
         if (!tree) {
             return;
         }
-        rows = FileTree.rows(tree, text, isExpanded);
+        rows = FileTree.rows(tree, text, isExpanded, changedOnly);
         message.hidden = rows.length > 0;
-        message.textContent = tree.length ? `No files match “${text}”.` : 'Open a folder to see its files.';
+        message.textContent = !tree.length ? 'Open a folder to see its files.'
+            : !changedOnly ? `No files match “${text}”.`
+            : text ? `No changed files match “${text}”.`
+            : 'No files have source control changes.';
         rowsElement.style.height = `${rows.length * ROW_HEIGHT}px`;
         draw();
     }
@@ -197,7 +210,7 @@
                 select(Math.max(index - page, 0));
                 return true;
             case 'Enter': {
-                const row = rows[index] || (query() && rows.find(each => !each.isFolder));
+                const row = rows[index] || (filtering() && rows.find(each => !each.isFolder));
                 if (row) {
                     selected = row.node.id;
                     update();
@@ -249,9 +262,14 @@
         input.focus();
     }
 
+    function toggleChanges() {
+        changesOnly = !changesOnly;
+        filterChanged();
+    }
+
     function filterChanged() {
         collapsedInFilter.clear();
-        if (query()) {
+        if (filtering()) {
             // Return should open the first match, not something selected earlier.
             selected = undefined;
         }
@@ -261,9 +279,10 @@
 
     input.addEventListener('input', filterChanged);
     clear.addEventListener('click', clearFilter);
+    changesButton.addEventListener('click', toggleChanges);
 
     document.addEventListener('keydown', event => {
-        if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey || event.target === clear) {
+        if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey || event.target.closest('button')) {
             return;
         }
         if (navigate(event) || (event.target === list && navigateTree(event))) {
@@ -298,6 +317,10 @@
                 break;
             case 'files':
                 tree = FileTree.build(data.roots);
+                update();
+                break;
+            case 'changes':
+                changed = data.changed ? new Set(data.changed) : undefined;
                 update();
                 break;
             case 'focus':

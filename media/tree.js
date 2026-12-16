@@ -47,14 +47,16 @@ const FileTree = (() => {
     }
 
     // Flattens the tree into visible rows. With a query, only files whose name matches
-    // are kept, along with the folders leading to them.
-    function rows(tree, query, isExpanded) {
+    // are kept, and with a set of changed ids only the files in it, along with the
+    // folders leading to them.
+    function rows(tree, query, isExpanded, changed) {
+        const filtering = Boolean(query || changed);
         const result = [];
         const visit = (node, depth) => {
             const index = result.length;
             const expanded = isExpanded(node);
             result.push({ node, depth, isFolder: true, expanded });
-            if (!expanded && !query) {
+            if (!expanded && !filtering) {
                 return true;
             }
             let found = false;
@@ -63,12 +65,12 @@ const FileTree = (() => {
             }
             for (const file of node.files) {
                 const range = query ? match(file.name, query) : undefined;
-                if (!query || range) {
+                if ((!query || range) && (!changed || changed.has(file.id))) {
                     result.push({ node: file, depth: depth + 1, isFolder: false, match: range });
                     found = true;
                 }
             }
-            if (query && !found) {
+            if (filtering && !found) {
                 result.length = index;
             } else if (!expanded) {
                 result.length = index + 1;

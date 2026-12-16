@@ -1,27 +1,37 @@
 const vscode = require('vscode');
 const crypto = require('crypto');
 const { loadIconTheme } = require('./iconTheme');
+const { changedFiles } = require('./git');
 
 const VIEW_ID = 'fileFilter.view';
 const REFRESH_DELAY_MS = 300;
 
 function activate(context) {
     const provider = new FileFilterView(context.extensionUri);
-    const watcher = vscode.workspace.createFileSystemWatcher('**/*', false, true, false);
+    const watcher = vscode.workspace.createFileSystemWatcher('**/*');
 
     context.subscriptions.push(
         provider,
         watcher,
         watcher.onDidCreate(uri => provider.fileChanged(uri)),
         watcher.onDidDelete(uri => provider.fileChanged(uri)),
+        // Edits, and Git updating its index or HEAD, can change a file's status.
+        watcher.onDidChange(() => provider.scheduleChanges()),
+        // Git may have been used elsewhere, such as in another app.
+        vscode.window.onDidChangeWindowState(state => state.focused && provider.scheduleChanges()),
         vscode.window.registerWebviewViewProvider(VIEW_ID, provider),
         vscode.commands.registerCommand('fileFilter.focusFilter', () => provider.focusFilter()),
-        vscode.workspace.onDidChangeWorkspaceFolders(() => provider.scheduleRefresh()),
+        vscode.workspace.onDidChangeWorkspaceFolders(() => {
+            provider.scheduleRefresh();
+            provider.scheduleChanges();
+        }),
         vscode.workspace.onDidChangeConfiguration(e => {
             if (e.affectsConfiguration('workbench.iconTheme')) {
                 provider.render();
             } else if (e.affectsConfiguration('files.exclude') || e.affectsConfiguration('search.exclude')) {
                 provider.scheduleRefresh();
+            } else if (e.affectsConfiguration('git.path')) {
+                provider.scheduleChanges();
             }
         })
     );
@@ -35,6 +45,8 @@ class FileFilterView {
         this.focusWhenReady = false;
         this.timer = undefined;
         this.scan = 0;
+        this.changesTimer = undefined;
+        this.changesScan = 0;
     }
 
     resolveWebviewView(view) {
@@ -81,6 +93,7 @@ class FileFilterView {
     <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4 5.8h8M5.2 8.2h5.6M6.4 10.6h3.2"/></svg>
     <input id="filter" type="text" placeholder="Filter" aria-label="Filter files by name" aria-controls="list" spellcheck="false" autocomplete="off">
     <button id="clear" title="Clear filter" aria-label="Clear filter" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg></button>
+    <button id="changes" title="Show only files with source control status" aria-label="Show only files with source control status" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 3.9v4.2M5.9 6h4.2M5.9 10.9h4.2"/></svg></button>
 </div>
 <script nonce="${nonce}" src="${asset('tree.js')}"></script>
 <script nonce="${nonce}" src="${asset('icons.js')}"></script>
@@ -95,6 +108,7 @@ class FileFilterView {
                 this.ready = true;
                 this.view.webview.postMessage({ type: 'icons', icons: this.icons });
                 this.refresh();
+                this.postChanges();
                 if (this.focusWhenReady) {
                     this.focusWhenReady = false;
                     this.view.webview.postMessage({ type: 'focus' });
@@ -120,6 +134,7 @@ class FileFilterView {
     }
 
     fileChanged(uri) {
+        this.scheduleChanges();
         // Git and package managers churn through these, and neither is listed by default.
         if (!/\/(\.git|node_modules)\//.test(uri.path)) {
             this.scheduleRefresh();
@@ -155,9 +170,41 @@ class FileFilterView {
         }
     }
 
+    scheduleChanges() {
+        clearTimeout(this.changesTimer);
+        this.changesTimer = setTimeout(() => this.postChanges(), REFRESH_DELAY_MS);
+    }
+
+    // Sends the ids of the files Git lists as changed, in the form the tree uses,
+    // or null when no workspace folder is in a Git repository.
+    async postChanges() {
+        if (!this.ready) {
+            return;
+        }
+        const scan = ++this.changesScan;
+        const gitPath = gitExecutable();
+        const folders = (vscode.workspace.workspaceFolders || []).filter(folder => folder.uri.scheme === 'file');
+        const found = await Promise.all(folders.map(folder => changedFiles(folder.uri.fsPath, gitPath)
+            .catch(error => console.warn('File Filter: git status failed', error))));
+        const changed = found.some(files => files)
+            ? folders.flatMap((folder, i) => (found[i] || []).map(file => `${folder.uri.toString()}\n${file}`))
+            : null;
+        if (scan === this.changesScan && this.ready) {
+            this.view.webview.postMessage({ type: 'changes', changed });
+        }
+    }
+
     dispose() {
         clearTimeout(this.timer);
+        clearTimeout(this.changesTimer);
     }
+}
+
+// The git.path setting may name one path or a list of them to try; the first is used.
+function gitExecutable() {
+    const setting = vscode.workspace.getConfiguration('git').get('path');
+    const first = Array.isArray(setting) ? setting[0] : setting;
+    return typeof first === 'string' && first ? first : 'git';
 }
 
 // Passing a pattern to findFiles replaces files.exclude, so both settings are merged here.
